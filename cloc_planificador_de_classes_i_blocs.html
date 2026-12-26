@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLOC // Classes & Blocs Musicals</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            ink: '#0A0A0A',
+            paper: '#F4F4F0',
+            electricOrange: '#FF5E00',
+            electricPink: '#FF2E93',
+            electricBlue: '#00E5FF',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --ink: #0A0A0A;
+      --paper: #F4F4F0;
+      --accent: #C6FF00;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background-image: radial-gradient(#0A0A0A 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+    }
+
+    .bg-accent { background-color: var(--accent) !important; }
+    .text-accent { color: var(--accent) !important; }
+    .border-accent { border-color: var(--accent) !important; }
+
+    .brutal-card {
+      background-color: #FFFFFF;
+      border: 3px solid #0A0A0A;
+      box-shadow: 5px 5px 0px #0A0A0A;
+    }
+
+    .brutal-card-sm {
+      background-color: #FFFFFF;
+      border: 2px solid #0A0A0A;
+      box-shadow: 3px 3px 0px #0A0A0A;
+    }
+
+    .brutal-btn {
+      border: 2px solid #0A0A0A;
+      box-shadow: 3px 3px 0px #0A0A0A;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      cursor: pointer;
+    }
+
+    .brutal-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #0A0A0A;
+    }
+
+    .brutal-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 0px 0px 0px #0A0A0A;
+    }
+
+    .brutal-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .brutal-input {
+      border: 2px solid #0A0A0A;
+      background-color: #FFFFFF;
+      outline: none;
+      transition: box-shadow 0.1s ease, background-color 0.1s ease;
+    }
+
+    .brutal-input:focus {
+      box-shadow: 3px 3px 0px #0A0A0A;
+      background-color: #FAFFE5;
+    }
+
+    .brutal-badge {
+      border: 2px solid #0A0A0A;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92) translateY(10px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .pulse-live { animation: pulseDot 1.2s infinite; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #F4F4F0; border-left: 2px solid #0A0A0A; }
+    ::-webkit-scrollbar-thumb { background: #0A0A0A; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); border: 2px solid #0A0A0A; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-ink">
+
+  <!-- 1. INTEGRATED CHROMATIC TUNER BAR (Collapsible) -->
+  <div id="tuner-bar" class="bg-ink text-white border-b-4 border-ink">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-accent border border-white inline-block" id="tuner-status-dot"></span>
+        <span class="font-mono text-xs font-bold tracking-wider uppercase text-accent">AFINADOR CROMÀTIC</span>
+        <span id="tuner-mini-readout" class="font-mono text-xs font-bold bg-white/10 px-2 py-0.5 border border-white/25">A4 = 440 Hz · Do</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="app.tunerToggleMic()" id="tuner-mic-btn-mini" class="brutal-btn bg-accent text-ink px-2.5 py-1 font-mono text-[11px] font-bold flex items-center gap-1">
+          <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+          <span>ACTIVAR MIC</span>
+        </button>
+        <button onclick="app.tunerTogglePanel()" class="brutal-btn bg-white text-ink px-2.5 py-1 font-mono text-[11px] font-bold flex items-center gap-1">
+          <i data-lucide="chevron-down" id="tuner-chevron" class="w-3.5 h-3.5"></i>
+          <span id="tuner-toggle-label">PLEGAR</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Expandable Tuner Body -->
+    <div id="tuner-panel" class="border-t-2 border-white/20 bg-[#141414]">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+        <!-- Readout Box -->
+        <div class="lg:col-span-4 flex items-center gap-3 bg-white text-ink border-2 border-ink p-2.5 shadow-[3px_3px_0px_var(--accent)]">
+          <div id="tuner-note-box" class="w-20 h-16 bg-paper border-2 border-ink flex flex-col items-center justify-center shrink-0 transition-colors">
+            <span id="tuner-note" class="font-mono font-extrabold text-3xl leading-none">--</span>
+            <span id="tuner-octave" class="font-mono text-[10px] font-bold text-neutral-600 mt-0.5">OCT</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between font-mono">
+              <span id="tuner-hz" class="font-bold text-sm">0.0 Hz</span>
+              <span id="tuner-cents" class="font-bold text-xs text-neutral-600">0 cents</span>
+            </div>
+            <!-- Cents Bar -->
+            <div class="relative w-full h-4 bg-paper border-2 border-ink mt-1.5 overflow-hidden">
+              <!-- Center In-Tune Zone (±5 cents) -->
+              <div class="absolute top-0 bottom-0 left-[45%] right-[45%] bg-accent/50 border-x border-ink/40"></div>
+              <!-- Center Line -->
+              <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-ink"></div>
+              <!-- Moving Needle -->
+              <div id="tuner-needle" class="absolute top-0 bottom-0 w-2 bg-ink transition-all duration-75" style="left: calc(50% - 4px);"></div>
+            </div>
+            <div class="flex justify-between font-mono text-[9px] font-bold text-neutral-500 mt-0.5">
+              <span>-50c</span><span>AFINAT</span><span>+50c</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference A4 Controls -->
+        <div class="lg:col-span-4 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-mono text-[10px] font-bold text-neutral-300 uppercase mr-1">A4 (Hz):</span>
+            <button onclick="app.tunerSetRef(415)" data-ref="415" class="tuner-ref-btn brutal-btn px-2 py-0.5 font-mono text-[11px] font-bold bg-white text-ink">415</button>
+            <button onclick="app.tunerSetRef(432)" data-ref="432" class="tuner-ref-btn brutal-btn px-2 py-0.5 font-mono text-[11px] font-bold bg-white text-ink">432</button>
+            <button onclick="app.tunerSetRef(440)" data-ref="440" class="tuner-ref-btn brutal-btn px-2 py-0.5 font-mono text-[11px] font-bold bg-accent text-ink">440</button>
+            <button onclick="app.tunerSetRef(442)" data-ref="442" class="tuner-ref-btn brutal-btn px-2 py-0.5 font-mono text-[11px] font-bold bg-white text-ink">442</button>
+            <div class="flex items-center border-2 border-white bg-ink ml-auto">
+              <button onclick="app.tunerStepRef(-1)" class="px-2 py-0.5 font-mono font-bold hover:bg-white/20">-</button>
+              <input id="tuner-ref-input" type="number" min="400" max="460" value="440" onchange="app.tunerSetRef(Number(this.value))" class="w-14 bg-transparent text-center font-mono text-xs font-bold outline-none" />
+              <button onclick="app.tunerStepRef(1)" class="px-2 py-0.5 font-mono font-bold hover:bg-white/20">+</button>
+            </div>
+          </div>
+          <!-- Transposition 12 Tones -->
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[10px] font-bold text-neutral-300 uppercase shrink-0">Transposició:</span>
+            <select id="tuner-transpose" onchange="app.tunerSetTranspose(Number(this.value))" class="brutal-input text-ink px-2 py-1 font-mono text-xs font-bold flex-1">
+              <option value="0">Do (Concert / Sense transp.)</option>
+              <option value="1">Do# / Reb (+1 st)</option>
+              <option value="2">Re (+2 st)</option>
+              <option value="3">Mib (+3 st)</option>
+              <option value="4">Mi (+4 st)</option>
+              <option value="5">Fa (+5 st)</option>
+              <option value="6">Fa# / Solb (+6 st)</option>
+              <option value="7">Sol (+7 st)</option>
+              <option value="8">Lab (+8 st)</option>
+              <option value="9">La (+9 st)</option>
+              <option value="10">Sib (+10 st · Gralla / Clarinet / Trompeta)</option>
+              <option value="11">Si (+11 st)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Actions: Mic, Reference Tone, Simulate -->
+        <div class="lg:col-span-4 flex flex-wrap gap-2 justify-start lg:justify-end">
+          <button onclick="app.tunerToggleTone()" id="tuner-tone-btn" class="brutal-btn bg-white text-ink px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+            <span>DIAPASÓ</span>
+          </button>
+          <button onclick="app.tunerToggleSim()" id="tuner-sim-btn" class="brutal-btn bg-white text-ink px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="activity" class="w-4 h-4"></i>
+            <span>SIMULAR</span>
+          </button>
+          <button onclick="app.tunerToggleMic()" id="tuner-mic-btn" class="brutal-btn bg-accent text-ink px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+            <span>MICRÒFON</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. HEADER & NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-white border-b-4 border-ink">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand CLOC -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('dashboard')">
+        <div class="w-11 h-11 bg-accent border-2 border-ink flex items-center justify-center shadow-[3px_3px_0px_#0A0A0A]">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.5" stroke-linecap="square">
+            <rect x="3" y="3" width="8" height="8" fill="#0A0A0A" />
+            <rect x="13" y="3" width="8" height="8" />
+            <rect x="3" y="13" width="8" height="8" />
+            <rect x="13" y="13" width="8" height="8" fill="#0A0A0A" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold leading-none tracking-tight flex items-center gap-1">
+            CL<span class="bg-accent px-1 border-2 border-ink">OC</span>
+          </h1>
+          <p id="header-subtitle" class="font-mono text-[10px] sm:text-xs font-bold text-neutral-600 uppercase tracking-widest mt-0.5">
+            Aula de Gralla // Classes & Blocs
+          </p>
+        </div>
+      </div>
+
+      <!-- Sync Status & Quick Live Button -->
+      <div class="flex items-center gap-2">
+        <div id="sync-status" class="brutal-badge px-2.5 py-1 bg-neutral-100 flex items-center gap-1.5 text-[11px]">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-accent border border-ink inline-block"></span>
+          <span id="sync-label">GUARDAT LOCAL</span>
+        </div>
+        <button onclick="app.navigate('live')" class="brutal-btn bg-accent px-3 py-1.5 font-mono text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-electricPink border border-ink pulse-live"></span>
+          <span>EN CLASSE</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="border-t-2 border-ink bg-paper overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-stretch gap-1.5 py-2 min-w-max">
+        <button data-nav="dashboard" onclick="app.navigate('dashboard')" class="nav-tab brutal-btn px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5 bg-white">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>TAULER</span>
+        </button>
+        <button data-nav="students" onclick="app.navigate('students')" class="nav-tab brutal-btn px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5 bg-white">
+          <i data-lucide="users" class="w-4 h-4"></i><span>ALUMNES I GRUPS</span>
+        </button>
+        <button data-nav="events" onclick="app.navigate('events')" class="nav-tab brutal-btn px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5 bg-white">
+          <i data-lucide="flag" class="w-4 h-4"></i><span>ACTES</span>
+        </button>
+        <button data-nav="templates" onclick="app.navigate('templates')" class="nav-tab brutal-btn px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5 bg-white">
+          <i data-lucide="layers" class="w-4 h-4"></i><span>PLANTILLES</span>
+        </button>
+        <button data-nav="live" onclick="app.navigate('live')" class="nav-tab brutal-btn px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5 bg-white">
+          <i data-lucide="timer" class="w-4 h-4"></i><span>MODE EN CLASSE</span>
+        </button>
+        <button data-nav="settings" onclick="app.navigate('settings')" class="nav-tab brutal-btn px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5 bg-white">
+          <i data-lucide="settings" class="w-4 h-4"></i><span>CONFIGURACIÓ</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6"></main>
+
+  <!-- FOOTER -->
+  <footer class="border-t-2 border-ink bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+      <div class="font-bold">CLOC v3.0 // CLasse + blOC · Per a qualsevol instrument</div>
+      <div id="footer-school" class="text-neutral-600 font-bold">Escola de Música de Reus</div>
+    </div>
+  </footer>
+
+  <!-- GLOBAL MODAL -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-3 sm:p-6 overflow-y-auto">
+    <div id="modal-card" class="brutal-card w-full max-w-3xl bg-white animate-pop max-h-[92vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- TIMER ALARM POPUP -->
+  <div id="alarm-root" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 p-4">
+    <div class="brutal-card bg-accent w-full max-w-lg p-6 sm:p-8 text-center animate-pop border-4 border-ink shadow-[10px_10px_0px_#0A0A0A]">
+      <div class="inline-flex items-center gap-2 bg-ink text-accent px-3 py-1 font-mono text-xs font-bold uppercase mb-4 border-2 border-ink">
+        <i data-lucide="bell-ring" class="w-4 h-4"></i>
+        <span>AVÍS DE TEMPORITZADOR</span>
+      </div>
+      <h2 id="alarm-title" class="text-3xl sm:text-4xl font-bold uppercase leading-tight mb-2">BLOC FINALITZAT!</h2>
+      <p id="alarm-subtitle" class="font-mono text-sm font-bold bg-white border-2 border-ink p-3 mb-6">
+        Passa al següent bloc de la classe.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="app.dismissAlarmAndAddMinute()" class="brutal-btn bg-white px-5 py-3 font-mono font-bold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i><span>+1 MINUT</span>
+        </button>
+        <button id="alarm-next-btn" onclick="app.dismissAlarmAndNext()" class="brutal-btn bg-ink text-accent px-6 py-3 font-mono font-bold text-sm flex items-center justify-center gap-2">
+          <span>SEGÜENT BLOC</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-root" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script type="module">
+    // ============================================================
+    // 1. CONSTANTS & DEFAULT DATA
+    // ============================================================
+    const STORAGE_KEY = 'cloc_app_state_v3';
+
+    const ACCENT_PRESETS = [
+      { id: 'lime', name: 'Verd Llima', hex: '#C6FF00' },
+      { id: 'yellow', name: 'Groc Elèctric', hex: '#FFE600' },
+      { id: 'cyan', name: 'Cian', hex: '#00E5FF' },
+      { id: 'fuchsia', name: 'Fúcsia', hex: '#FF5CF4' },
+    ];
+
+    const BLOCK_TYPES = {
+      canya: { label: 'Afinació/Preparació', color: '#C6FF00' },
+      tecnica: { label: 'Tècnica', color: '#00E5FF' },
+      repertori: { label: 'Repertori', color: '#FF90E8' },
+      deures: { label: 'Deures/Resum', color: '#FFD600' },
+      descans: { label: 'Descans', color: '#E0E0E0' },
+    };
+
+    const ALARM_SOUNDS = {
+      beep: 'Bip clàssic',
+      bell: 'Campana',
+      double: 'Doble toc',
+      metronome: 'Metrònom',
+    };
+
+    const NOTE_NAMES = ['Do', 'Do#', 'Re', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
+
+    const DEFAULT_SETTINGS = {
+      schoolName: 'Aula de Gralla',
+      instrument: 'Gralla',
+      accentHex: '#C6FF00',
+      alarmSound: 'bell',
+      warnOneMinute: true,
+      labels: {
+        prep: 'Canya / Afinació',
+        technique: 'Tècnica',
+        repertoire: 'Repertori / Tocs',
+        tasks: 'Deures / Objectius',
+      },
+    };
+
+    const SEED_SCHOOLS = [
+      { id: 'sch_reus', name: 'Escola de Música de Reus', color: '#C6FF00' },
+      { id: 'sch_tgn', name: 'Aula Tradicional Tarragona', color: '#00E5FF' },
+      { id: 'sch_part', name: 'Classes Particulars', color: '#FF5CF4' },
+    ];
+
+    const SEED_STUDENTS = [
+      {
+        id: 'stu_laia',
+        name: 'Laia Martí',
+        type: 'individual',
+        schoolId: 'sch_reus',
+        level: 'Nivell Mitjà',
+        contact: '612 345 678 · laia@exemple.cat',
+        instrumentInfo: 'Gralla seca de boix · Tudell de llautó · Canya dura mitjana',
+        members: [],
+        totalClasses: 12,
+        completedClasses: 5,
+        nextClassDate: '2026-12-28',
+        nextClassTime: '17:00',
+        notes: 'Consolidar estabilitat del Fa# agut i respiració diafragmàtica.',
+        plan: {
+          1: { prep: 'Revisió canya i postura', diff: 'Primera classe de trimestre' },
+          2: { prep: 'Escala Sol M i notes llargues', diff: 'Més èmfasi en el registre greu' },
+          6: { prep: 'Toc de Processó (compàs 33-64)', diff: 'Afegim ornaments i accelerem 5 bpm' },
+        },
+      },
+      {
+        id: 'stu_marc',
+        name: 'Marc Rovira',
+        type: 'individual',
+        schoolId: 'sch_part',
+        level: 'Iniciació',
+        contact: '633 987 654',
+        instrumentInfo: 'Gralla dolça d’estudi · Canya tova #1',
+        members: [],
+        totalClasses: 8,
+        completedClasses: 3,
+        nextClassDate: '2026-12-29',
+        nextClassTime: '18:30',
+        notes: 'Controlar pressió de llavi al passar de Sol a La.',
+        plan: {
+          4: { prep: 'Digitació escala Do M', diff: 'Eliminem pauses entre canvis de dit' },
+        },
+      },
+      {
+        id: 'stu_colla',
+        name: 'Grup Grallers del Camp',
+        type: 'collective',
+        schoolId: 'sch_reus',
+        level: 'Avançat / Conjunt',
+        contact: 'arnau.pujol@exemple.cat',
+        instrumentInfo: '3 gralles seques + 1 gralla baixa + timbal',
+        members: ['Arnau Pujol', 'Berta Soler', 'Jordi Casals', 'Núria Vidal'],
+        totalClasses: 10,
+        completedClasses: 6,
+        nextClassDate: '2026-12-30',
+        nextClassTime: '19:30',
+        notes: 'Preparar Toc de Castell i Marxa de les Matinades.',
+        plan: {
+          7: { prep: 'Passada completa Matinades a 2 veus', diff: 'Treballem dinàmiques i talls finals' },
+        },
+      },
+    ];
+
+    const SEED_TEMPLATES = [
+      {
+        id: 'tpl_ind_45',
+        name: 'Individual Estàndard',
+        type: 'individual',
+        duration: 45,
+        blocks: [
+          { title: 'Afinació i canyes', minutes: 5, desc: 'Humectar canya, tudell i 442Hz.', type: 'canya' },
+          { title: 'Escalfament i tècnica', minutes: 10, desc: 'Notes llargues, escales i picat.', type: 'tecnica' },
+          { title: 'Repertori i tocs', minutes: 25, desc: 'Treball de la peça principal.', type: 'repertori' },
+          { title: 'Deures i resum', minutes: 5, desc: 'Objectius per a la setmana.', type: 'deures' },
+        ],
+      },
+      {
+        id: 'tpl_col_60',
+        name: 'Assaig Col·lectiva',
+        type: 'collective',
+        duration: 60,
+        blocks: [
+          { title: 'Afinació col·lectiva', minutes: 10, desc: 'Uníson i ajust de tudells.', type: 'canya' },
+          { title: 'Rítmica i entrades', minutes: 10, desc: 'Picat conjunt i dinàmiques.', type: 'tecnica' },
+          { title: 'Repertori a veus', minutes: 30, desc: '1a i 2a veu del toc.', type: 'repertori' },
+          { title: 'Passada final', minutes: 10, desc: 'Execució seguida i acords.', type: 'deures' },
+        ],
+      },
+    ];
+
+    const SEED_SESSIONS = [
+      {
+        id: 'ses_1',
+        studentId: 'stu_laia',
+        date: '2026-12-21',
+        duration: 45,
+        attendance: 'present', // 'present' | 'absent' | 'justified'
+        prep: 'Afinada a 442Hz · Canya estable',
+        technique: 'Picat doble i lligats',
+        repertoire: 'Toc de Processó (comp. 1-32)',
+        diffFromPrev: 'Millora de l’afinació al Fa# i menys tensió al coll.',
+        observations: 'Molt bona evolució en la qualitat del so.',
+        tasks: [
+          { text: 'Escala de Sol M a negra=80', done: true },
+          { text: 'Compassos 16-32 amb metrònom', done: false },
+        ],
+      },
+      {
+        id: 'ses_2',
+        studentId: 'stu_colla',
+        date: '2026-12-23',
+        duration: 60,
+        attendance: 'present',
+        prep: 'Unificar canya del Jordi (baixa de pitch)',
+        technique: 'Entrades a temps i talls finals nets',
+        repertoire: 'Matinades de Festa Major',
+        diffFromPrev: 'Afegim la segona veu a la segona volta.',
+        observations: 'Bon equilibri entre veus.',
+        tasks: [
+          { text: 'Memoritzar segona volta', done: true },
+          { text: 'Portar canyes de recanvi', done: false },
+        ],
+      },
+    ];
+
+    const SEED_EVENTS = [
+      {
+        id: 'ev_1',
+        name: 'Cercavila de Festa Major',
+        date: '2027-01-12',
+        location: 'Plaça del Mercadal, Reus',
+        repertoire: 'Marxa de les Matinades, Toc de Processó',
+        attendance: { stu_laia: 'confirmed', stu_marc: 'maybe', stu_colla: 'confirmed' },
+      },
+      {
+        id: 'ev_2',
+        name: 'Concert d’Hivern de l’Escola',
+        date: '2027-01-24',
+        location: 'Auditori Escola de Música',
+        repertoire: 'Suite Tradicional a 2 veus',
+        attendance: { stu_laia: 'confirmed', stu_marc: 'confirmed', stu_colla: 'maybe' },
+      },
+    ];
+
+    // ============================================================
+    // 2. APPLICATION STATE & LOCAL PERSISTENCE
+    // ============================================================
+    let state = {
+      route: 'dashboard',
+      settings: structuredClone(DEFAULT_SETTINGS),
+      schools: [],
+      students: [],
+      templates: [],
+      sessions: [],
+      events: [],
+      filters: { schoolId: 'ALL', type: 'ALL', search: '' },
+      detailTab: 'history', // 'history' | 'plan' | 'events'
+      live: {
+        studentId: '',
+        templateId: '',
+        blocks: [],
+        currentBlockIndex: 0,
+        remainingSeconds: 0,
+        isRunning: false,
+        intervalId: null,
+        soundEnabled: true,
+        warnedOneMin: false,
+        attendance: 'present',
+        prep: '',
+        technique: '',
+        repertoire: '',
+        diffFromPrev: '',
+        observations: '',
+      },
+      draftBlocks: [],
+    };
+
+    const tuner = {
+      panelOpen: true,
+      refHz: 440,
+      transpose: 0,
+      micActive: false,
+      audioCtx: null,
+      analyser: null,
+      stream: null,
+      rafId: null,
+      toneOsc: null,
+      toneGain: null,
+      simInterval: null,
+      simPhase: 0,
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.settings = { ...structuredClone(DEFAULT_SETTINGS), ...(parsed.settings || {}), labels: { ...DEFAULT_SETTINGS.labels, ...(parsed.settings?.labels || {}) } };
+          state.schools = parsed.schools || structuredClone(SEED_SCHOOLS);
+          state.students = parsed.students || structuredClone(SEED_STUDENTS);
+          state.templates = parsed.templates || structuredClone(SEED_TEMPLATES);
+          state.sessions = parsed.sessions || structuredClone(SEED_SESSIONS);
+          state.events = parsed.events || structuredClone(SEED_EVENTS);
+          return;
+        }
+      } catch (e) {
+        console.warn('Error carregant dades locals:', e);
+      }
+      state.schools = structuredClone(SEED_SCHOOLS);
+      state.students = structuredClone(SEED_STUDENTS);
+      state.templates = structuredClone(SEED_TEMPLATES);
+      state.sessions = structuredClone(SEED_SESSIONS);
+      state.events = structuredClone(SEED_EVENTS);
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          settings: state.settings,
+          schools: state.schools,
+          students: state.students,
+          templates: state.templates,
+          sessions: state.sessions,
+          events: state.events,
+        }));
+      } catch (e) {
+        console.warn('Error guardant dades locals:', e);
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.style.setProperty('--accent', state.settings.accentHex || '#C6FF00');
+      const sub = document.getElementById('header-subtitle');
+      if (sub) sub.textContent = `${state.settings.schoolName || 'Aula'} // ${state.settings.instrument || 'Instrument'}`;
+      const ft = document.getElementById('footer-school');
+      if (ft) ft.textContent = `${state.settings.schoolName || 'CLOC'} · ${state.settings.instrument || 'Música'}`;
+    }
+
+    // ============================================================
+    // 3. AUDIO ENGINE (ALARMS + TUNER AUTOCORRELATION)
+    // ============================================================
+    function playAlarmSound(soundKey = null) {
+      if (!state.live.soundEnabled && !soundKey) return;
+      const mode = soundKey || state.settings.alarmSound || 'bell';
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const playTone = (freq, start, dur, type = 'triangle', vol = 0.25) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(0.001, now + start);
+          gain.gain.exponentialRampToValueAtTime(vol, now + start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + dur + 0.03);
+        };
+
+        if (mode === 'beep') {
+          playTone(880, 0, 0.22, 'square', 0.16);
+          playTone(880, 0.28, 0.22, 'square', 0.16);
+        } else if (mode === 'double') {
+          playTone(1046.5, 0, 0.14, 'triangle', 0.26);
+          playTone(1318.5, 0.18, 0.22, 'triangle', 0.26);
+        } else if (mode === 'metronome') {
+          playTone(1200, 0, 0.06, 'sine', 0.35);
+          playTone(900, 0.2, 0.06, 'sine', 0.28);
+          playTone(900, 0.4, 0.06, 'sine', 0.28);
+        } else {
+          // bell
+          playTone(880, 0, 0.35, 'triangle', 0.25);
+          playTone(1174.66, 0.16, 0.35, 'triangle', 0.22);
+          playTone(1318.51, 0.32, 0.5, 'triangle', 0.24);
+        }
+      } catch (e) {
+        console.warn('Error reproduint alarma:', e);
+      }
+    }
+
+    function autoCorrelate(buf, sampleRate) {
+      let SIZE = buf.length;
+      let rms = 0;
+      for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / SIZE);
+      if (rms < 0.015) return -1;
+
+      let r1 = 0, r2 = SIZE - 1, thres = 0.2;
+      for (let i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+      for (let i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+      buf = buf.slice(r1, r2);
+      SIZE = buf.length;
+
+      const c = new Array(SIZE).fill(0);
+      for (let i = 0; i < SIZE; i++) {
+        for (let j = 0; j < SIZE - i; j++) c[i] += buf[j] * buf[j + i];
+      }
+      let d = 0;
+      while (c[d] > c[d + 1]) d++;
+      let maxval = -1, maxpos = -1;
+      for (let i = d; i < SIZE; i++) {
+        if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+      }
+      let T0 = maxpos;
+      const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+      const a = (x1 + x3 - 2 * x2) / 2;
+      const b = (x3 - x1) / 2;
+      if (a) T0 = T0 - b / (2 * a);
+      return sampleRate / T0;
+    }
+
+    function updateTunerDisplay(freq) {
+      const noteEl = document.getElementById('tuner-note');
+      const octEl = document.getElementById('tuner-octave');
+      const hzEl = document.getElementById('tuner-hz');
+      const centsEl = document.getElementById('tuner-cents');
+      const needleEl = document.getElementById('tuner-needle');
+      const boxEl = document.getElementById('tuner-note-box');
+      if (!noteEl || !needleEl) return;
+
+      if (!freq || freq < 40 || freq > 2000) {
+        noteEl.textContent = '--';
+        octEl.textContent = 'OCT';
+        hzEl.textContent = '0.0 Hz';
+        centsEl.textContent = '0 cents';
+        needleEl.style.left = 'calc(50% - 4px)';
+        boxEl.style.backgroundColor = '#F4F4F0';
+        return;
+      }
+
+      const midiFloat = 69 + 12 * Math.log2(freq / tuner.refHz);
+      const midiRound = Math.round(midiFloat);
+      const cents = Math.round((midiFloat - midiRound) * 100);
+      const transposedMidi = midiRound + tuner.transpose;
+      const noteIdx = ((transposedMidi % 12) + 12) % 12;
+      const octave = Math.floor(transposedMidi / 12) - 1;
+
+      noteEl.textContent = NOTE_NAMES[noteIdx];
+      octEl.textContent = `OCT ${octave}`;
+      hzEl.textContent = `${freq.toFixed(1)} Hz`;
+      centsEl.textContent = `${cents >= 0 ? '+' : ''}${cents} cents`;
+
+      const clamped = Math.max(-50, Math.min(50, cents));
+      const pct = 50 + clamped;
+      needleEl.style.left = `calc(${pct}% - 4px)`;
+
+      if (Math.abs(cents) <= 5) {
+        boxEl.style.backgroundColor = state.settings.accentHex || '#C6FF00';
+      } else {
+        boxEl.style.backgroundColor = '#F4F4F0';
+      }
+    }
+
+    function updateTunerMiniLabel() {
+      const mini = document.getElementById('tuner-mini-readout');
+      if (mini) mini.textContent = `A4 = ${tuner.refHz} Hz · ${NOTE_NAMES[tuner.transpose]}`;
+      document.querySelectorAll('.tuner-ref-btn').forEach(btn => {
+        const active = Number(btn.dataset.ref) === tuner.refHz;
+        btn.classList.toggle('bg-accent', active);
+        btn.classList.toggle('bg-white', !active);
+      });
+      const input = document.getElementById('tuner-ref-input');
+      if (input) input.value = tuner.refHz;
+    }
+
+    function stopTunerMic() {
+      tuner.micActive = false;
+      if (tuner.rafId) { cancelAnimationFrame(tuner.rafId); tuner.rafId = null; }
+      if (tuner.stream) { tuner.stream.getTracks().forEach(t => t.stop()); tuner.stream = null; }
+      const b1 = document.getElementById('tuner-mic-btn');
+      const b2 = document.getElementById('tuner-mic-btn-mini');
+      if (b1) b1.querySelector('span').textContent = 'MICRÒFON';
+      if (b2) b2.querySelector('span').textContent = 'ACTIVAR MIC';
+    }
+
+    function stopTunerSim() {
+      if (tuner.simInterval) { clearInterval(tuner.simInterval); tuner.simInterval = null; }
+      const btn = document.getElementById('tuner-sim-btn');
+      if (btn) { btn.classList.remove('bg-accent'); btn.classList.add('bg-white'); }
+    }
+
+    function stopTunerTone() {
+      if (tuner.toneOsc) { try { tuner.toneOsc.stop(); } catch (e) {} tuner.toneOsc = null; }
+      const btn = document.getElementById('tuner-tone-btn');
+      if (btn) { btn.classList.remove('bg-accent'); btn.classList.add('bg-white'); }
+    }
+
+    // ============================================================
+    // 4. HELPERS (UI, Toast, Modal, Formatting)
+    // ============================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, variant = 'accent') {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const bg = variant === 'pink' ? 'bg-electricPink text-white' : variant === 'ink' ? 'bg-ink text-accent' : 'bg-accent text-ink';
+      const el = document.createElement('div');
+      el.className = `brutal-card-sm ${bg} px-4 py-2.5 font-mono text-xs font-bold animate-pop pointer-events-auto`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      document.getElementById('modal-card').innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function getSchool(id) { return state.schools.find(s => s.id === id) || { name: 'Sense escola', color: '#E5E7EB' }; }
+    function getStudent(id) { return state.students.find(s => s.id === id); }
+    function getBlockTypeMeta(k) { return BLOCK_TYPES[k] || BLOCK_TYPES.canya; }
+
+    function attendanceBadge(status) {
+      if (status === 'present') return '<span class="brutal-badge px-1.5 py-0.5 bg-accent">PRESENT</span>';
+      if (status === 'absent') return '<span class="brutal-badge px-1.5 py-0.5 bg-electricPink text-white">FALTA</span>';
+      return '<span class="brutal-badge px-1.5 py-0.5 bg-electricBlue">JUSTIFICADA</span>';
+    }
+
+    // ============================================================
+    // 5. VIEWS RENDERING
+    // ============================================================
+    function render() {
+      applyTheme();
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === state.route;
+        btn.classList.toggle('bg-accent', active);
+        btn.classList.toggle('bg-white', !active);
+      });
+
+      const el = document.getElementById('app-content');
+      if (!el) return;
+      if (state.route === 'dashboard') el.innerHTML = renderDashboardView();
+      else if (state.route === 'students') el.innerHTML = renderStudentsView();
+      else if (state.route === 'events') el.innerHTML = renderEventsView();
+      else if (state.route === 'templates') el.innerHTML = renderTemplatesView();
+      else if (state.route === 'live') el.innerHTML = renderLiveView();
+      else if (state.route === 'settings') el.innerHTML = renderSettingsView();
+
+      lucide.createIcons();
+    }
+
+    // --- VIEW: DASHBOARD ---
+    function renderDashboardView() {
+      const totalAssigned = state.students.reduce((a, s) => a + (Number(s.totalClasses) || 0), 0);
+      const totalDone = state.students.reduce((a, s) => a + (Number(s.completedClasses) || 0), 0);
+      const pct = totalAssigned > 0 ? Math.min(100, Math.round((totalDone / totalAssigned) * 100)) : 0;
+
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="brutal-card p-5 bg-accent">
+              <div class="font-mono text-xs font-bold uppercase">Classes Realitzades</div>
+              <div class="text-4xl font-bold font-mono mt-1">${totalDone}<span class="text-xl text-neutral-700">/${totalAssigned}</span></div>
+              <div class="w-full h-3 bg-white border-2 border-ink mt-3"><div class="h-full bg-ink" style="width:${pct}%"></div></div>
+              <div class="font-mono text-[11px] font-bold mt-1.5">${pct}% COMPLETAT · ${Math.max(0, totalAssigned - totalDone)} PENDENTS</div>
+            </div>
+            <div class="brutal-card p-5">
+              <div class="font-mono text-xs font-bold uppercase text-neutral-600">Alumnes Individuals</div>
+              <div class="text-4xl font-bold font-mono mt-1">${state.students.filter(s => s.type === 'individual').length}</div>
+              <div class="brutal-badge inline-block px-2 py-0.5 bg-electricBlue mt-2">1 A 1</div>
+            </div>
+            <div class="brutal-card p-5">
+              <div class="font-mono text-xs font-bold uppercase text-neutral-600">Grups / Conjunts</div>
+              <div class="text-4xl font-bold font-mono mt-1">${state.students.filter(s => s.type === 'collective').length}</div>
+              <div class="brutal-badge inline-block px-2 py-0.5 bg-electricPink text-white mt-2">COL·LECTIVES</div>
+            </div>
+            <div class="brutal-card p-5">
+              <div class="font-mono text-xs font-bold uppercase text-neutral-600">Actes i Plantilles</div>
+              <div class="text-4xl font-bold font-mono mt-1">${state.events.length} <span class="text-lg font-sans">/ ${state.templates.length} pl.</span></div>
+              <button onclick="app.openSessionModal()" class="brutal-btn bg-ink text-accent px-2.5 py-1 font-mono text-[11px] font-bold mt-2">+ REGISTRAR CLASSE</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xl font-bold uppercase flex items-center gap-2">
+                  <span class="bg-ink text-accent px-2 py-0.5 font-mono text-sm">AGENDA</span> Properes Classes
+                </h2>
+                <button onclick="app.openStudentModal()" class="brutal-btn bg-white px-3 py-1.5 font-mono text-xs font-bold">+ NOU ALUMNE/GRUP</button>
+              </div>
+              <div class="space-y-3">
+                ${state.students.map(s => {
+                  const sch = getSchool(s.schoolId);
+                  const spct = s.totalClasses > 0 ? Math.min(100, Math.round((s.completedClasses / s.totalClasses) * 100)) : 0;
+                  return `
+                    <div class="brutal-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div class="space-y-1.5 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="brutal-badge px-2 py-0.5" style="background:${escapeHtml(sch.color)}">${escapeHtml(sch.name)}</span>
+                          <span class="brutal-badge px-2 py-0.5 ${s.type === 'collective' ? 'bg-electricPink text-white' : 'bg-white'}">${s.type === 'collective' ? 'GRUP' : 'INDIV.'}</span>
+                          <span class="font-mono text-xs font-bold text-neutral-600">${escapeHtml(s.level || '')}</span>
+                        </div>
+                        <div class="text-lg font-bold">${escapeHtml(s.name)}</div>
+                        <div class="flex flex-wrap gap-4 font-mono text-xs font-bold">
+                          <span>📅 ${escapeHtml(s.nextClassDate || 'Sense data')} ${s.nextClassTime ? '· ' + escapeHtml(s.nextClassTime) : ''}</span>
+                          <span>✓ ${s.completedClasses}/${s.totalClasses} (${spct}%)</span>
+                        </div>
+                      </div>
+                      <div class="flex sm:flex-col gap-2 shrink-0">
+                        <button onclick="app.startLiveForStudent('${s.id}')" class="brutal-btn bg-accent px-3 py-2 font-mono text-xs font-bold">▶ INICIAR</button>
+                        <button onclick="app.openStudentDetail('${s.id}')" class="brutal-btn bg-white px-3 py-2 font-mono text-xs font-bold">FITXA</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold uppercase">Propers Actes</h2>
+                <button onclick="app.navigate('events')" class="font-mono text-xs font-bold underline">VEURE TOTS →</button>
+              </div>
+              <div class="space-y-3">
+                ${state.events.map(ev => {
+                  const confirmed = Object.values(ev.attendance || {}).filter(v => v === 'confirmed').length;
+                  return `
+                    <div class="brutal-card-sm p-3.5 bg-white">
+                      <div class="flex justify-between font-mono text-[11px] font-bold mb-1">
+                        <span class="bg-accent border border-ink px-1.5 py-0.5">${escapeHtml(ev.date)}</span>
+                        <span>${confirmed} CONFIRMATS</span>
+                      </div>
+                      <div class="font-bold text-sm">${escapeHtml(ev.name)}</div>
+                      <div class="font-mono text-xs text-neutral-600 mt-0.5">${escapeHtml(ev.location)}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW: STUDENTS & GROUPS ---
+    function renderStudentsView() {
+      const filtered = state.students.filter(s => {
+        if (state.filters.schoolId !== 'ALL' && s.schoolId !== state.filters.schoolId) return false;
+        if (state.filters.type !== 'ALL' && s.type !== state.filters.type) return false;
+        if (state.filters.search.trim()) {
+          const q = state.filters.search.toLowerCase();
+          if (!(s.name || '').toLowerCase().includes(q) && !(s.members || []).some(m => m.toLowerCase().includes(q))) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="brutal-card p-4 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="font-bold uppercase text-base flex items-center gap-2"><i data-lucide="building-2" class="w-4 h-4"></i> Escoles i Centres</h2>
+              <button onclick="app.openSchoolModal()" class="brutal-btn bg-accent px-3 py-1 font-mono text-xs font-bold">+ NOVA ESCOLA</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="app.setSchoolFilter('ALL')" class="brutal-btn px-3 py-1.5 font-mono text-xs font-bold ${state.filters.schoolId === 'ALL' ? 'bg-ink text-accent' : 'bg-white'}">TOTES (${state.students.length})</button>
+              ${state.schools.map(sch => `
+                <button onclick="app.setSchoolFilter('${sch.id}')" class="brutal-btn px-3 py-1.5 font-mono text-xs font-bold ${state.filters.schoolId === sch.id ? 'bg-ink text-accent' : ''}" style="${state.filters.schoolId === sch.id ? '' : `background:${escapeHtml(sch.color)}`}">
+                  ${escapeHtml(sch.name)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex gap-2">
+              <button onclick="app.setTypeFilter('ALL')" class="brutal-btn px-3 py-1.5 font-mono text-xs font-bold ${state.filters.type === 'ALL' ? 'bg-accent' : 'bg-white'}">TOTES</button>
+              <button onclick="app.setTypeFilter('individual')" class="brutal-btn px-3 py-1.5 font-mono text-xs font-bold ${state.filters.type === 'individual' ? 'bg-accent' : 'bg-white'}">INDIVIDUALS</button>
+              <button onclick="app.setTypeFilter('collective')" class="brutal-btn px-3 py-1.5 font-mono text-xs font-bold ${state.filters.type === 'collective' ? 'bg-accent' : 'bg-white'}">COL·LECTIVES</button>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" placeholder="Cercar alumne o integrant..." value="${escapeHtml(state.filters.search)}" oninput="app.setSearchFilter(this.value)" class="brutal-input px-3 py-1.5 font-mono text-xs w-full sm:w-56" />
+              <button onclick="app.openStudentModal()" class="brutal-btn bg-ink text-accent px-3 py-1.5 font-mono text-xs font-bold shrink-0">+ ALUMNE/GRUP</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${filtered.map(s => {
+              const sch = getSchool(s.schoolId);
+              const pct = s.totalClasses > 0 ? Math.min(100, Math.round((s.completedClasses / s.totalClasses) * 100)) : 0;
+              return `
+                <div class="brutal-card p-5 flex flex-col justify-between gap-4 bg-white">
+                  <div class="space-y-2.5">
+                    <div class="flex justify-between gap-2">
+                      <span class="brutal-badge px-2 py-0.5 truncate max-w-[68%]" style="background:${escapeHtml(sch.color)}">${escapeHtml(sch.name)}</span>
+                      <span class="brutal-badge px-2 py-0.5 ${s.type === 'collective' ? 'bg-electricPink text-white' : 'bg-paper'}">${s.type === 'collective' ? 'GRUP' : 'INDIV.'}</span>
+                    </div>
+                    <div>
+                      <h3 class="text-xl font-bold">${escapeHtml(s.name)}</h3>
+                      <p class="font-mono text-xs text-neutral-600 font-bold">${escapeHtml(s.level || '')}</p>
+                    </div>
+                    ${s.instrumentInfo ? `<div class="text-xs font-mono bg-paper border-l-4 border-ink pl-2 py-1">${escapeHtml(s.instrumentInfo)}</div>` : ''}
+                    <div>
+                      <div class="flex justify-between font-mono text-xs font-bold mb-1">
+                        <span>FETES: ${s.completedClasses}/${s.totalClasses}</span>
+                        <span>PEND.: ${Math.max(0, s.totalClasses - s.completedClasses)}</span>
+                      </div>
+                      <div class="w-full h-3.5 bg-paper border-2 border-ink"><div class="h-full bg-accent border-r-2 border-ink" style="width:${pct}%"></div></div>
+                    </div>
+                  </div>
+                  <div class="flex gap-2 pt-2 border-t-2 border-ink">
+                    <button onclick="app.openStudentDetail('${s.id}')" class="brutal-btn bg-white flex-1 py-2 font-mono text-xs font-bold">FITXA / PLA ${s.totalClasses} SESSIONS</button>
+                    <button onclick="app.startLiveForStudent('${s.id}')" class="brutal-btn bg-accent px-3 py-2 font-mono text-xs font-bold">▶</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW: EVENTS (ACTES) ---
+    function renderEventsView() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold uppercase">Actes, Cercaviles i Concerts</h2>
+              <p class="font-mono text-xs text-neutral-600 font-bold">Controla ràpidament l’assistència de cada alumne o grup.</p>
+            </div>
+            <button onclick="app.openEventModal()" class="brutal-btn bg-accent px-4 py-2 font-mono text-xs font-bold">+ NOU ACTE</button>
+          </div>
+
+          <div class="space-y-4">
+            ${state.events.map(ev => `
+              <div class="brutal-card p-5 bg-white space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b-2 border-ink pb-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                      <span class="brutal-badge px-2 py-0.5 bg-accent">${escapeHtml(ev.date)}</span>
+                      <span class="font-mono text-xs font-bold text-neutral-600">📍 ${escapeHtml(ev.location)}</span>
+                    </div>
+                    <h3 class="text-xl font-bold">${escapeHtml(ev.name)}</h3>
+                    ${ev.repertoire ? `<p class="font-mono text-xs mt-1"><span class="font-bold">Repertori:</span> ${escapeHtml(ev.repertoire)}</p>` : ''}
+                  </div>
+                  <button onclick="app.deleteEvent('${ev.id}')" class="brutal-btn bg-white hover:bg-electricPink hover:text-white p-2" title="Eliminar acte"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  ${state.students.map(s => {
+                    const status = (ev.attendance && ev.attendance[s.id]) || 'maybe';
+                    return `
+                      <div class="brutal-card-sm p-2.5 bg-paper flex items-center justify-between gap-2">
+                        <span class="font-bold text-xs truncate">${escapeHtml(s.name)}</span>
+                        <div class="flex gap-1 shrink-0 font-mono text-[10px] font-bold">
+                          <button onclick="app.setEventAttendance('${ev.id}', '${s.id}', 'confirmed')" class="brutal-btn px-1.5 py-0.5 ${status === 'confirmed' ? 'bg-accent' : 'bg-white'}">SÍ</button>
+                          <button onclick="app.setEventAttendance('${ev.id}', '${s.id}', 'maybe')" class="brutal-btn px-1.5 py-0.5 ${status === 'maybe' ? 'bg-electricBlue' : 'bg-white'}">?</button>
+                          <button onclick="app.setEventAttendance('${ev.id}', '${s.id}', 'no')" class="brutal-btn px-1.5 py-0.5 ${status === 'no' ? 'bg-electricPink text-white' : 'bg-white'}">NO</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW: TEMPLATES ---
+    function renderTemplatesView() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold uppercase">Plantilles de Blocs</h2>
+              <p class="font-mono text-xs text-neutral-600 font-bold">Reutilitza estructures de sessió i aplica-les al Mode En Classe.</p>
+            </div>
+            <button onclick="app.openTemplateModal()" class="brutal-btn bg-accent px-4 py-2 font-mono text-xs font-bold">+ NOVA PLANTILLA</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${state.templates.map(tpl => {
+              const totalMin = (tpl.blocks || []).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+              return `
+                <div class="brutal-card p-5 flex flex-col justify-between gap-4 bg-white">
+                  <div class="space-y-3">
+                    <div class="flex justify-between">
+                      <span class="brutal-badge px-2 py-0.5 ${tpl.type === 'collective' ? 'bg-electricPink text-white' : 'bg-electricBlue'}">${tpl.type === 'collective' ? 'COL·LECTIVA' : 'INDIVIDUAL'}</span>
+                      <span class="font-mono text-xs font-bold bg-ink text-accent px-2 py-0.5 border-2 border-ink">${totalMin} MIN</span>
+                    </div>
+                    <h3 class="text-xl font-bold">${escapeHtml(tpl.name)}</h3>
+                    <div class="space-y-1.5">
+                      ${(tpl.blocks || []).map((b, i) => `
+                        <div class="flex justify-between gap-2 text-xs bg-paper border-2 border-ink p-2">
+                          <div class="font-bold">${i + 1}. ${escapeHtml(b.title)}</div>
+                          <span class="font-mono font-bold bg-white border border-ink px-1.5">${b.minutes}'</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="flex gap-2 pt-2 border-t-2 border-ink">
+                    <button onclick="app.applyTemplateToLive('${tpl.id}')" class="brutal-btn bg-accent flex-1 py-2 font-mono text-xs font-bold">USAR EN CLASSE</button>
+                    <button onclick="app.openTemplateModal('${tpl.id}')" class="brutal-btn bg-white px-2.5 py-2"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="app.deleteTemplate('${tpl.id}')" class="brutal-btn bg-white hover:bg-electricPink hover:text-white px-2.5 py-2"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW: LIVE CLASS MODE ---
+    function renderLiveView() {
+      if (!state.live.studentId && state.students.length > 0) state.live.studentId = state.students[0].id;
+      if (!state.live.templateId && state.templates.length > 0) state.live.templateId = state.templates[0].id;
+      if (state.live.blocks.length === 0 && state.live.templateId) {
+        const tpl = state.templates.find(t => t.id === state.live.templateId);
+        if (tpl?.blocks?.length) {
+          state.live.blocks = structuredClone(tpl.blocks);
+          state.live.currentBlockIndex = 0;
+          state.live.remainingSeconds = (Number(tpl.blocks[0].minutes) || 1) * 60;
+        }
+      }
+
+      const cur = state.live.blocks[state.live.currentBlockIndex] || { title: 'Sense bloc', minutes: 1, desc: '', type: 'canya' };
+      const meta = getBlockTypeMeta(cur.type);
+      const blockSec = Math.max(1, (Number(cur.minutes) || 1) * 60);
+      const blockPct = Math.min(100, Math.max(0, Math.round(((blockSec - state.live.remainingSeconds) / blockSec) * 100)));
+      const lastSession = state.sessions.find(s => s.studentId === state.live.studentId);
+
+      return `
+        <div class="space-y-6">
+          <div class="brutal-card p-4 bg-white grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block font-mono text-[11px] font-bold uppercase mb-1">Alumne / Grup</label>
+              <select onchange="app.liveSelectStudent(this.value)" class="brutal-input w-full px-3 py-2 font-mono text-xs font-bold">
+                ${state.students.map(s => `<option value="${s.id}" ${state.live.studentId === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] font-bold uppercase mb-1">Plantilla</label>
+              <select onchange="app.applyTemplateToLive(this.value)" class="brutal-input w-full px-3 py-2 font-mono text-xs font-bold">
+                ${state.templates.map(t => `<option value="${t.id}" ${state.live.templateId === t.id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
+              </select>
+            </div>
+            <button onclick="app.openQuickBlockEditor()" class="brutal-btn bg-accent px-3 py-2 font-mono text-xs font-bold flex items-center justify-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>EDITAR BLOCS</span>
+            </button>
+            <div class="flex gap-2">
+              <button onclick="app.toggleLiveSound()" class="brutal-btn flex-1 px-2 py-2 font-mono text-xs font-bold ${state.live.soundEnabled ? 'bg-accent' : 'bg-neutral-200'}">
+                ${state.live.soundEnabled ? 'SO ON' : 'SILENCI'}
+              </button>
+              <button onclick="app.testAlarm()" class="brutal-btn bg-white px-2.5 py-2 font-mono text-xs font-bold">PROVAR</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-4">
+              <div class="brutal-card p-6 sm:p-8 bg-white text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-2.5 border-b-2 border-ink" style="background:${meta.color}"></div>
+                <div class="flex items-center justify-between mb-4 mt-1">
+                  <span class="brutal-badge px-2.5 py-1 bg-ink text-accent">BLOC ${state.live.currentBlockIndex + 1} / ${state.live.blocks.length}</span>
+                  <span class="brutal-badge px-2.5 py-1" style="background:${meta.color}">${escapeHtml(meta.label)}</span>
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-bold uppercase">${escapeHtml(cur.title)}</h2>
+                <p class="font-mono text-xs sm:text-sm text-neutral-600 mt-1 mb-6">${escapeHtml(cur.desc || '')}</p>
+                <div id="live-timer-display" class="font-mono font-extrabold text-6xl sm:text-8xl border-4 border-ink inline-block px-8 py-4 shadow-[6px_6px_0px_#0A0A0A]" style="background:${meta.color}">
+                  ${formatMMSS(state.live.remainingSeconds)}
+                </div>
+                <div class="w-full max-w-md mx-auto h-4 bg-paper border-2 border-ink mt-6">
+                  <div id="live-block-bar" class="h-full bg-ink transition-all duration-300" style="width:${blockPct}%"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2 mt-8">
+                  <button onclick="app.livePrevBlock()" class="brutal-btn bg-white px-4 py-3 font-mono text-xs font-bold" ${state.live.currentBlockIndex === 0 ? 'disabled' : ''}>← ANTERIOR</button>
+                  <button onclick="app.liveToggleTimer()" class="brutal-btn bg-ink text-accent px-6 py-3 font-mono text-sm font-bold">${state.live.isRunning ? 'PAUSAR' : 'INICIAR'}</button>
+                  <button onclick="app.liveAddMinute()" class="brutal-btn bg-white px-4 py-3 font-mono text-xs font-bold">+1 MIN</button>
+                  <button onclick="app.liveNextBlock()" class="brutal-btn bg-accent px-4 py-3 font-mono text-xs font-bold">SEGÜENT →</button>
+                </div>
+              </div>
+
+              <div class="brutal-card p-4 bg-white">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-mono text-xs font-bold uppercase">Seqüència de blocs</h3>
+                  <button onclick="app.openQuickBlockEditor()" class="font-mono text-xs font-bold underline">Personalitzar blocs</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${state.live.blocks.map((b, i) => {
+                    const bm = getBlockTypeMeta(b.type);
+                    const isCur = i === state.live.currentBlockIndex;
+                    return `
+                      <button onclick="app.liveJumpToBlock(${i})" class="brutal-btn text-left p-2.5 flex justify-between items-center gap-2 ${isCur ? '' : 'bg-white'}" style="${isCur ? `background:${bm.color}` : ''}">
+                        <span class="font-bold text-sm truncate">${i + 1}. ${escapeHtml(b.title)}</span>
+                        <span class="font-mono text-xs font-bold bg-white border border-ink px-1.5">${b.minutes}'</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="brutal-card p-5 bg-white space-y-3 h-fit">
+              <h3 class="font-bold uppercase text-base border-b-2 border-ink pb-2">Registre de Sessió</h3>
+              ${lastSession ? `
+                <div class="bg-paper border-l-4 border-ink p-2.5 text-xs font-mono">
+                  <div class="font-bold uppercase text-[10px] text-neutral-600">Última classe (${escapeHtml(lastSession.date)}):</div>
+                  <div class="mt-0.5">${escapeHtml(lastSession.repertoire || lastSession.observations || 'Sense notes')}</div>
+                </div>
+              ` : ''}
+              <div class="space-y-2.5 text-xs font-mono">
+                <div>
+                  <label class="block font-bold mb-1">Assistència</label>
+                  <select onchange="state.live.attendance = this.value" class="brutal-input w-full px-2.5 py-2 font-bold">
+                    <option value="present" ${state.live.attendance === 'present' ? 'selected' : ''}>Present</option>
+                    <option value="absent" ${state.live.attendance === 'absent' ? 'selected' : ''}>Falta</option>
+                    <option value="justified" ${state.live.attendance === 'justified' ? 'selected' : ''}>Justificada</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">${escapeHtml(state.settings.labels.prep)}</label>
+                  <input type="text" value="${escapeHtml(state.live.prep)}" oninput="state.live.prep = this.value" class="brutal-input w-full px-2.5 py-2" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">${escapeHtml(state.settings.labels.technique)}</label>
+                  <input type="text" value="${escapeHtml(state.live.technique)}" oninput="state.live.technique = this.value" class="brutal-input w-full px-2.5 py-2" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">${escapeHtml(state.settings.labels.repertoire)}</label>
+                  <input type="text" value="${escapeHtml(state.live.repertoire)}" oninput="state.live.repertoire = this.value" class="brutal-input w-full px-2.5 py-2" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1 bg-accent inline-block px-1 border border-ink">Què varia respecte de l’anterior?</label>
+                  <textarea rows="2" oninput="state.live.diffFromPrev = this.value" placeholder="Ex: Canviem tempo, nou ornament..." class="brutal-input w-full px-2.5 py-2 mt-1">${escapeHtml(state.live.diffFromPrev)}</textarea>
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">Observacions</label>
+                  <textarea rows="2" oninput="state.live.observations = this.value" class="brutal-input w-full px-2.5 py-2">${escapeHtml(state.live.observations)}</textarea>
+                </div>
+              </div>
+              <button onclick="app.saveLiveSession()" class="brutal-btn bg-ink text-accent w-full py-3 font-mono text-xs font-bold">GUARDAR SESSIÓ (+1 FETA)</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW: SETTINGS / PERSONALIZATION ---
+    function renderSettingsView() {
+      const s = state.settings;
+      return `
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div class="brutal-card p-6 bg-white space-y-5">
+            <div class="border-b-2 border-ink pb-3">
+              <h2 class="text-2xl font-bold uppercase">Configuració i Personalització</h2>
+              <p class="font-mono text-xs text-neutral-600 font-bold">Adapta CLOC a qualsevol instrument, color fluorescent i preferència d’alarma.</p>
+            </div>
+
+            <div class="space-y-4 font-mono text-xs">
+              <div>
+                <label class="block font-bold uppercase mb-2">Color fluorescent principal</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  ${ACCENT_PRESETS.map(c => `
+                    <button onclick="app.setAccentColor('${c.hex}')" class="brutal-btn p-3 font-bold flex items-center justify-center gap-2 ${s.accentHex === c.hex ? 'ring-2 ring-ink ring-offset-2' : ''}" style="background:${c.hex}">
+                      <span>${escapeHtml(c.name)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold mb-1">Nom de l’aula / escola</label>
+                  <input type="text" value="${escapeHtml(s.schoolName)}" onchange="app.updateSetting('schoolName', this.value)" class="brutal-input w-full px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">Instrument principal</label>
+                  <input type="text" value="${escapeHtml(s.instrument)}" onchange="app.updateSetting('instrument', this.value)" placeholder="Gralla, Saxo, Violí, Piano..." class="brutal-input w-full px-3 py-2" />
+                </div>
+              </div>
+
+              <div class="border-t-2 border-ink pt-4">
+                <label class="block font-bold uppercase mb-2">Etiquetes dels camps de sessió</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[10px] mb-1">Preparació / Afinació</label>
+                    <input type="text" value="${escapeHtml(s.labels.prep)}" onchange="app.updateSettingLabel('prep', this.value)" class="brutal-input w-full px-3 py-2" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] mb-1">Tècnica</label>
+                    <input type="text" value="${escapeHtml(s.labels.technique)}" onchange="app.updateSettingLabel('technique', this.value)" class="brutal-input w-full px-3 py-2" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] mb-1">Repertori</label>
+                    <input type="text" value="${escapeHtml(s.labels.repertoire)}" onchange="app.updateSettingLabel('repertoire', this.value)" class="brutal-input w-full px-3 py-2" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] mb-1">Deures / Objectius</label>
+                    <input type="text" value="${escapeHtml(s.labels.tasks)}" onchange="app.updateSettingLabel('tasks', this.value)" class="brutal-input w-full px-3 py-2" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t-2 border-ink pt-4 space-y-3">
+                <label class="block font-bold uppercase">Alarmes del temporitzador</label>
+                <div class="flex flex-wrap gap-2 items-center">
+                  <select onchange="app.updateSetting('alarmSound', this.value)" class="brutal-input px-3 py-2 font-bold">
+                    ${Object.entries(ALARM_SOUNDS).map(([k, v]) => `<option value="${k}" ${s.alarmSound === k ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('')}
+                  </select>
+                  <button onclick="app.testAlarm()" class="brutal-btn bg-accent px-4 py-2 font-bold">PROVAR SO</button>
+                </div>
+                <label class="flex items-center gap-2 cursor-pointer pt-1">
+                  <input type="checkbox" ${s.warnOneMinute ? 'checked' : ''} onchange="app.updateSetting('warnOneMinute', this.checked)" class="w-4 h-4 accent-ink" />
+                  <span class="font-bold">Avisar sonorament 1 minut abans d’acabar cada bloc</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 6. MODALS (Student Detail w/ Plan of X Sessions, Quick Block Editor, etc.)
+    // ============================================================
+    function openStudentDetail(studentId, tab = null) {
+      const s = getStudent(studentId);
+      if (!s) return;
+      if (tab) state.detailTab = tab;
+      const sch = getSchool(s.schoolId);
+      const sessions = state.sessions.filter(x => x.studentId === s.id);
+      const total = Number(s.totalClasses) || 1;
+      const pct = Math.min(100, Math.round((s.completedClasses / total) * 100));
+
+      const planRows = [];
+      for (let i = 1; i <= total; i++) {
+        const entry = (s.plan && s.plan[i]) || { prep: '', diff: '' };
+        planRows.push(`
+          <div class="brutal-card-sm p-2.5 bg-paper grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
+            <div class="sm:col-span-2 font-mono font-bold bg-ink text-accent px-2 py-1 text-center">SESSIÓ ${i}</div>
+            <input type="text" placeholder="Què preparar..." value="${escapeHtml(entry.prep)}" onchange="app.updatePlanItem('${s.id}', ${i}, 'prep', this.value)" class="brutal-input sm:col-span-5 px-2 py-1.5 font-mono" />
+            <input type="text" placeholder="Què varia de l’anterior..." value="${escapeHtml(entry.diff)}" onchange="app.updatePlanItem('${s.id}', ${i}, 'diff', this.value)" class="brutal-input sm:col-span-5 px-2 py-1.5 font-mono" />
+          </div>
+        `);
+      }
+
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-start justify-between border-b-2 border-ink pb-3">
+            <div>
+              <div class="flex flex-wrap gap-2 mb-1">
+                <span class="brutal-badge px-2 py-0.5" style="background:${escapeHtml(sch.color)}">${escapeHtml(sch.name)}</span>
+                <span class="brutal-badge px-2 py-0.5 ${s.type === 'collective' ? 'bg-electricPink text-white' : 'bg-paper'}">${s.type === 'collective' ? 'GRUP' : 'INDIV.'}</span>
+              </div>
+              <h3 class="text-2xl font-bold">${escapeHtml(s.name)}</h3>
+              <p class="font-mono text-xs font-bold text-neutral-600">${escapeHtml(s.level || '')} ${s.contact ? '· ' + escapeHtml(s.contact) : ''}</p>
+            </div>
+            <button onclick="app.closeModal()" class="brutal-btn bg-white p-1.5"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+            <div class="bg-accent border-2 border-ink p-3">
+              <div class="font-bold">PROGRÉS: ${s.completedClasses}/${total} (${pct}%)</div>
+              <div class="w-full h-2.5 bg-white border border-ink mt-1.5"><div class="h-full bg-ink" style="width:${pct}%"></div></div>
+            </div>
+            <div class="bg-paper border-2 border-ink p-3">
+              <div class="font-bold uppercase text-[10px]">Instrument / Detalls</div>
+              <div class="mt-0.5">${escapeHtml(s.instrumentInfo || 'Sense detalls')}</div>
+            </div>
+          </div>
+
+          <!-- Inner Tabs -->
+          <div class="flex flex-wrap gap-2 border-b-2 border-ink pb-2 font-mono text-xs font-bold">
+            <button onclick="app.openStudentDetail('${s.id}', 'history')" class="brutal-btn px-3 py-1.5 ${state.detailTab === 'history' ? 'bg-accent' : 'bg-white'}">HISTORIAL (${sessions.length})</button>
+            <button onclick="app.openStudentDetail('${s.id}', 'plan')" class="brutal-btn px-3 py-1.5 ${state.detailTab === 'plan' ? 'bg-accent' : 'bg-white'}">PLA DE ${total} SESSIONS</button>
+            <button onclick="app.openStudentDetail('${s.id}', 'events')" class="brutal-btn px-3 py-1.5 ${state.detailTab === 'events' ? 'bg-accent' : 'bg-white'}">ACTES</button>
+            <button onclick="app.closeModal(); app.openStudentModal('${s.id}')" class="brutal-btn px-3 py-1.5 bg-white ml-auto">EDITAR FITXA</button>
+          </div>
+
+          ${state.detailTab === 'history' ? `
+            <div class="space-y-2.5 max-h-[42vh] overflow-y-auto">
+              ${sessions.map(ses => `
+                <div class="brutal-card-sm p-3 bg-paper text-xs space-y-1">
+                  <div class="flex justify-between items-center font-mono font-bold">
+                    <span>${escapeHtml(ses.date)} · ${ses.duration || 45} min</span>
+                    ${attendanceBadge(ses.attendance)}
+                  </div>
+                  ${ses.repertoire ? `<div><b>${escapeHtml(state.settings.labels.repertoire)}:</b> ${escapeHtml(ses.repertoire)}</div>` : ''}
+                  ${ses.diffFromPrev ? `<div class="bg-accent/40 px-1.5 py-0.5 border border-ink"><b>Variació:</b> ${escapeHtml(ses.diffFromPrev)}</div>` : ''}
+                  ${ses.observations ? `<div class="italic">${escapeHtml(ses.observations)}</div>` : ''}
+                </div>
+              `).join('') || '<p class="font-mono text-xs text-neutral-500">Sense sessions registrades.</p>'}
+            </div>
+          ` : state.detailTab === 'plan' ? `
+            <div class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">${planRows.join('')}</div>
+          ` : `
+            <div class="space-y-2 max-h-[42vh] overflow-y-auto">
+              ${state.events.map(ev => {
+                const st = (ev.attendance && ev.attendance[s.id]) || 'maybe';
+                const label = st === 'confirmed' ? 'CONFIRMAT' : st === 'no' ? 'NO ASSISTEIX' : 'DUBTE';
+                const bg = st === 'confirmed' ? 'bg-accent' : st === 'no' ? 'bg-electricPink text-white' : 'bg-electricBlue';
+                return `
+                  <div class="brutal-card-sm p-3 bg-paper flex justify-between items-center text-xs">
+                    <div><div class="font-bold">${escapeHtml(ev.name)}</div><div class="font-mono text-[10px]">${escapeHtml(ev.date)} · ${escapeHtml(ev.location)}</div></div>
+                    <span class="brutal-badge px-2 py-0.5 ${bg}">${label}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `);
+    }
+
+    function renderQuickBlockEditorContent() {
+      const totalMin = state.draftBlocks.reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+      return `
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between border-b-2 border-ink pb-3">
+            <div>
+              <h3 class="text-xl font-bold uppercase">Editar Blocs de la Sessió</h3>
+              <p class="font-mono text-[11px] font-bold text-neutral-600">Total: ${totalMin} min</p>
+            </div>
+            <button onclick="app.closeModal()" class="brutal-btn bg-white p-1.5"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">
+            ${state.draftBlocks.map((b, i) => {
+              const meta = getBlockTypeMeta(b.type);
+              return `
+                <div class="brutal-card-sm p-2.5 bg-paper space-y-2" style="border-left:8px solid ${meta.color}">
+                  <div class="flex flex-wrap gap-2 items-center">
+                    <span class="font-mono text-xs font-bold bg-ink text-accent px-2 py-0.5">${i + 1}</span>
+                    <input type="text" value="${escapeHtml(b.title)}" oninput="app.updateDraftBlock(${i}, 'title', this.value)" class="brutal-input flex-1 min-w-[120px] px-2 py-1 font-bold text-xs" />
+                    <input type="number" min="1" value="${b.minutes}" oninput="app.updateDraftBlock(${i}, 'minutes', Number(this.value)||1)" class="brutal-input w-14 px-2 py-1 font-mono text-xs text-center font-bold" />
+                    <select onchange="app.updateDraftBlock(${i}, 'type', this.value)" class="brutal-input px-2 py-1 font-mono text-[11px] font-bold" style="background:${meta.color}">
+                      ${Object.entries(BLOCK_TYPES).map(([k, v]) => `<option value="${k}" ${(b.type || 'canya') === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="flex gap-2 items-center">
+                    <input type="text" value="${escapeHtml(b.desc || '')}" placeholder="Descripció..." oninput="app.updateDraftBlock(${i}, 'desc', this.value)" class="brutal-input flex-1 px-2 py-1 font-mono text-xs" />
+                    <button onclick="app.moveDraftBlock(${i}, -1)" class="brutal-btn bg-white px-2 py-1" ${i === 0 ? 'disabled' : ''}>↑</button>
+                    <button onclick="app.moveDraftBlock(${i}, 1)" class="brutal-btn bg-white px-2 py-1" ${i === state.draftBlocks.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button onclick="app.removeDraftBlock(${i})" class="brutal-btn bg-white px-2 py-1" ${state.draftBlocks.length <= 1 ? 'disabled' : ''}>✕</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <button onclick="app.addDraftBlock()" class="brutal-btn bg-white w-full py-2 font-mono text-xs font-bold">+ AFEGIR BLOC</button>
+          <div class="flex flex-col sm:flex-row gap-2 bg-paper border-2 border-ink p-2.5">
+            <input id="quick-tpl-name" placeholder="Nom per guardar com a plantilla nova..." class="brutal-input flex-1 px-2.5 py-1.5 font-mono text-xs" />
+            <button onclick="app.saveDraftAsTemplate()" class="brutal-btn bg-white px-3 py-1.5 font-mono text-xs font-bold">GUARDAR PLANTILLA</button>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t-2 border-ink">
+            <button onclick="app.closeModal()" class="brutal-btn bg-white px-4 py-2 font-mono text-xs font-bold">CANCEL·LAR</button>
+            <button onclick="app.applyDraftBlocksToLive()" class="brutal-btn bg-accent px-5 py-2 font-mono text-xs font-bold">APLICAR AQUESTA SESSIÓ</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function stopTimer() {
+      if (state.live.intervalId) { clearInterval(state.live.intervalId); state.live.intervalId = null; }
+      state.live.isRunning = false;
+    }
+
+    function updateTimerDOM() {
+      const disp = document.getElementById('live-timer-display');
+      const bar = document.getElementById('live-block-bar');
+      if (disp) disp.textContent = formatMMSS(state.live.remainingSeconds);
+      if (bar) {
+        const cur = state.live.blocks[state.live.currentBlockIndex] || { minutes: 1 };
+        const pct = Math.min(100, Math.max(0, Math.round(((cur.minutes * 60 - state.live.remainingSeconds) / (cur.minutes * 60)) * 100)));
+        bar.style.width = `${pct}%`;
+      }
+    }
+
+    function showAlarmPopup() {
+      playAlarmSound();
+      const root = document.getElementById('alarm-root');
+      const isLast = state.live.currentBlockIndex >= state.live.blocks.length - 1;
+      const cur = state.live.blocks[state.live.currentBlockIndex];
+      const next = !isLast ? state.live.blocks[state.live.currentBlockIndex + 1] : null;
+      document.getElementById('alarm-title').textContent = isLast ? 'CLASSE FINALITZADA!' : `FI: ${cur?.title || 'BLOC'}`;
+      document.getElementById('alarm-subtitle').textContent = isLast ? 'Has completat tots els blocs.' : `Següent bloc: "${next.title}" (${next.minutes} min).`;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    // ============================================================
+    // 7. PUBLIC CONTROLLER (window.app)
+    // ============================================================
+    window.app = {
+      navigate(route) { state.route = route; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+      closeModal,
+      setSchoolFilter(id) { state.filters.schoolId = id; render(); },
+      setTypeFilter(t) { state.filters.type = t; render(); },
+      setSearchFilter(v) { state.filters.search = v; render(); },
+
+      // --- Tuner Actions ---
+      tunerTogglePanel() {
+        tuner.panelOpen = !tuner.panelOpen;
+        document.getElementById('tuner-panel').classList.toggle('hidden', !tuner.panelOpen);
+        document.getElementById('tuner-toggle-label').textContent = tuner.panelOpen ? 'PLEGAR' : 'OBRIR';
+      },
+      tunerSetRef(hz) {
+        tuner.refHz = Math.max(400, Math.min(460, Number(hz) || 440));
+        updateTunerMiniLabel();
+        if (tuner.toneOsc) tuner.toneOsc.frequency.value = tuner.refHz * Math.pow(2, tuner.transpose / 12);
+      },
+      tunerStepRef(d) { this.tunerSetRef(tuner.refHz + d); },
+      tunerSetTranspose(st) {
+        tuner.transpose = Number(st) || 0;
+        updateTunerMiniLabel();
+      },
+      async tunerToggleMic() {
+        if (tuner.micActive) { stopTunerMic(); return; }
+        stopTunerSim();
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          tuner.stream = stream;
+          tuner.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          tuner.analyser = tuner.audioCtx.createAnalyser();
+          tuner.analyser.fftSize = 2048;
+          tuner.audioCtx.createMediaStreamSource(stream).connect(tuner.analyser);
+          tuner.micActive = true;
+          document.getElementById('tuner-mic-btn').querySelector('span').textContent = 'ATURAR MIC';
+          document.getElementById('tuner-mic-btn-mini').querySelector('span').textContent = 'MIC ACTIU';
+          const buf = new Float32Array(tuner.analyser.fftSize);
+          const loop = () => {
+            if (!tuner.micActive) return;
+            tuner.analyser.getFloatTimeDomainData(buf);
+            const f = autoCorrelate(buf, tuner.audioCtx.sampleRate);
+            if (f > 0) updateTunerDisplay(f);
+            tuner.rafId = requestAnimationFrame(loop);
+          };
+          loop();
+        } catch (err) {
+          showToast('No s’ha pogut accedir al micròfon. Prova SIMULAR!', 'pink');
+        }
+      },
+      tunerToggleSim() {
+        if (tuner.simInterval) { stopTunerSim(); updateTunerDisplay(0); return; }
+        stopTunerMic();
+        const btn = document.getElementById('tuner-sim-btn');
+        btn.classList.remove('bg-white'); btn.classList.add('bg-accent');
+        tuner.simInterval = setInterval(() => {
+          tuner.simPhase += 0.14;
+          const cents = Math.sin(tuner.simPhase) * 28;
+          const freq = tuner.refHz * Math.pow(2, cents / 1200);
+          updateTunerDisplay(freq);
+        }, 60);
+      },
+      tunerToggleTone() {
+        if (tuner.toneOsc) { stopTunerTone(); return; }
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = tuner.refHz * Math.pow(2, tuner.transpose / 12);
+        gain.gain.value = 0.2;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start();
+        tuner.toneOsc = osc; tuner.toneGain = gain;
+        const btn = document.getElementById('tuner-tone-btn');
+        btn.classList.remove('bg-white'); btn.classList.add('bg-accent');
+      },
+
+      // --- Settings ---
+      setAccentColor(hex) { state.settings.accentHex = hex; persistState(); render(); showToast('Color aplicat!'); },
+      updateSetting(k, v) { state.settings[k] = v; persistState(); applyTheme(); showToast('Configuració guardada'); },
+      updateSettingLabel(k, v) { state.settings.labels[k] = v; persistState(); showToast('Etiqueta actualitzada'); },
+      testAlarm() { playAlarmSound(state.settings.alarmSound); showToast('So de prova reproduït!'); },
+
+      // --- Students / Plan / Schools / Events ---
+      openStudentDetail,
+      updatePlanItem(studentId, sessionNum, field, val) {
+        const s = getStudent(studentId);
+        if (!s) return;
+        if (!s.plan) s.plan = {};
+        if (!s.plan[sessionNum]) s.plan[sessionNum] = { prep: '', diff: '' };
+        s.plan[sessionNum][field] = val;
+        persistState();
+      },
+      openSchoolModal() {
+        openModal(`
+          <div class="p-6 space-y-4">
+            <h3 class="text-xl font-bold uppercase border-b-2 border-ink pb-2">Nova Escola</h3>
+            <form onsubmit="app.submitSchool(event)" class="space-y-3 font-mono text-xs">
+              <input name="name" required placeholder="Nom de l’escola" class="brutal-input w-full px-3 py-2" />
+              <select name="color" class="brutal-input w-full px-3 py-2">
+                <option value="#C6FF00">Verd Llima</option><option value="#00E5FF">Cian</option><option value="#FF5CF4">Fúcsia</option><option value="#FFE600">Groc Elèctric</option>
+              </select>
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="app.closeModal()" class="brutal-btn bg-white px-4 py-2 font-bold">CANCEL·LAR</button>
+                <button type="submit" class="brutal-btn bg-accent px-4 py-2 font-bold">GUARDAR</button>
+              </div>
+            </form>
+          </div>
+        `);
+      },
+      submitSchool(e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.schools.push({ id: `sch_${Date.now()}`, name: fd.get('name').toString(), color: fd.get('color').toString() });
+        persistState(); closeModal(); render(); showToast('Escola creada!');
+      },
+      openStudentModal(id = null) {
+        const s = id ? getStudent(id) : null;
+        openModal(`
+          <div class="p-6 space-y-4">
+            <h3 class="text-xl font-bold uppercase border-b-2 border-ink pb-2">${s ? 'Editar Alumne/Grup' : 'Nou Alumne/Grup'}</h3>
+            <form onsubmit="app.submitStudent(event, '${s ? s.id : ''}')" class="space-y-3 font-mono text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input name="name" required value="${escapeHtml(s?.name || '')}" placeholder="Nom *" class="brutal-input px-3 py-2" />
+                <select name="type" class="brutal-input px-3 py-2">
+                  <option value="individual" ${s?.type !== 'collective' ? 'selected' : ''}>Individual</option>
+                  <option value="collective" ${s?.type === 'collective' ? 'selected' : ''}>Col·lectiva / Grup</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <select name="schoolId" class="brutal-input px-3 py-2">${state.schools.map(sc => `<option value="${sc.id}" ${s?.schoolId === sc.id ? 'selected' : ''}>${escapeHtml(sc.name)}</option>`).join('')}</select>
+                <input name="level" value="${escapeHtml(s?.level || 'Iniciació')}" placeholder="Nivell" class="brutal-input px-3 py-2" />
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <input name="totalClasses" type="number" min="1" value="${s?.totalClasses ?? 10}" placeholder="Total" class="brutal-input px-3 py-2" />
+                <input name="completedClasses" type="number" min="0" value="${s?.completedClasses ?? 0}" placeholder="Fetes" class="brutal-input px-3 py-2" />
+                <input name="nextClassDate" type="date" value="${escapeHtml(s?.nextClassDate || '')}" class="brutal-input px-3 py-2" />
+                <input name="nextClassTime" type="time" value="${escapeHtml(s?.nextClassTime || '')}" class="brutal-input px-3 py-2" />
+              </div>
+              <input name="contact" value="${escapeHtml(s?.contact || '')}" placeholder="Contacte (telèfon / email)" class="brutal-input w-full px-3 py-2" />
+              <input name="instrumentInfo" value="${escapeHtml(s?.instrumentInfo || '')}" placeholder="Instrument, tudell, canya o embocadura" class="brutal-input w-full px-3 py-2" />
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="app.closeModal()" class="brutal-btn bg-white px-4 py-2 font-bold">CANCEL·LAR</button>
+                <button type="submit" class="brutal-btn bg-accent px-4 py-2 font-bold">GUARDAR</button>
+              </div>
+            </form>
+          </div>
+        `);
+      },
+      submitStudent(e, id) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const data = {
+          id: id || `stu_${Date.now()}`,
+          name: fd.get('name').toString(),
+          type: fd.get('type').toString(),
+          schoolId: fd.get('schoolId').toString(),
+          level: fd.get('level').toString(),
+          totalClasses: Number(fd.get('totalClasses')) || 10,
+          completedClasses: Number(fd.get('completedClasses')) || 0,
+          nextClassDate: fd.get('nextClassDate').toString(),
+          nextClassTime: fd.get('nextClassTime').toString(),
+          contact: fd.get('contact').toString(),
+          instrumentInfo: fd.get('instrumentInfo').toString(),
+          plan: id ? (getStudent(id)?.plan || {}) : {},
+        };
+        const idx = state.students.findIndex(x => x.id === id);
+        if (idx >= 0) state.students[idx] = { ...state.students[idx], ...data };
+        else state.students.push(data);
+        persistState(); closeModal(); render(); showToast('Fitxa guardada!');
+      },
+      openEventModal() {
+        openModal(`
+          <div class="p-6 space-y-4">
+            <h3 class="text-xl font-bold uppercase border-b-2 border-ink pb-2">Nou Acte / Cercavila</h3>
+            <form onsubmit="app.submitEvent(event)" class="space-y-3 font-mono text-xs">
+              <input name="name" required placeholder="Nom de l’acte *" class="brutal-input w-full px-3 py-2" />
+              <div class="grid grid-cols-2 gap-3">
+                <input name="date" type="date" required class="brutal-input px-3 py-2" />
+                <input name="location" required placeholder="Lloc" class="brutal-input px-3 py-2" />
+              </div>
+              <input name="repertoire" placeholder="Repertori / Tocs" class="brutal-input w-full px-3 py-2" />
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="app.closeModal()" class="brutal-btn bg-white px-4 py-2 font-bold">CANCEL·LAR</button>
+                <button type="submit" class="brutal-btn bg-accent px-4 py-2 font-bold">CREAR</button>
+              </div>
+            </form>
+          </div>
+        `);
+      },
+      submitEvent(e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.events.push({
+          id: `ev_${Date.now()}`,
+          name: fd.get('name').toString(),
+          date: fd.get('date').toString(),
+          location: fd.get('location').toString(),
+          repertoire: fd.get('repertoire').toString(),
+          attendance: {},
+        });
+        persistState(); closeModal(); render(); showToast('Acte creat!');
+      },
+      setEventAttendance(evId, stuId, status) {
+        const ev = state.events.find(x => x.id === evId);
+        if (!ev) return;
+        if (!ev.attendance) ev.attendance = {};
+        ev.attendance[stuId] = status;
+        persistState(); render();
+      },
+      deleteEvent(evId) {
+        state.events = state.events.filter(x => x.id !== evId);
+        persistState(); render(); showToast('Acte eliminat', 'ink');
+      },
+      openSessionModal() { this.navigate('live'); },
+
+      // --- Templates & Quick Block Editor ---
+      openTemplateModal(id = null) {
+        const tpl = id ? state.templates.find(t => t.id === id) : null;
+        state.draftBlocks = structuredClone(tpl?.blocks || [{ title: 'Afinació', minutes: 5, desc: '', type: 'canya' }]);
+        openModal(renderQuickBlockEditorContent());
+      },
+      deleteTemplate(id) { state.templates = state.templates.filter(t => t.id !== id); persistState(); render(); showToast('Plantilla eliminada', 'ink'); },
+      applyTemplateToLive(id) {
+        stopTimer();
+        const tpl = state.templates.find(t => t.id === id);
+        if (tpl) {
+          state.live.templateId = tpl.id;
+          state.live.blocks = structuredClone(tpl.blocks);
+          state.live.currentBlockIndex = 0;
+          state.live.remainingSeconds = tpl.blocks[0].minutes * 60;
+          state.live.warnedOneMin = false;
+        }
+        this.navigate('live');
+      },
+      startLiveForStudent(sid) {
+        state.live.studentId = sid;
+        const st = getStudent(sid);
+        const tpl = state.templates.find(t => t.type === st?.type) || state.templates[0];
+        if (tpl) this.applyTemplateToLive(tpl.id);
+        else this.navigate('live');
+      },
+      openQuickBlockEditor() {
+        state.draftBlocks = structuredClone(state.live.blocks.length ? state.live.blocks : [{ title: 'Afinació', minutes: 5, desc: '', type: 'canya' }]);
+        openModal(renderQuickBlockEditorContent());
+      },
+      updateDraftBlock(i, f, v) { state.draftBlocks[i][f] = v; if (f === 'type') document.getElementById('modal-card').innerHTML = renderQuickBlockEditorContent(); },
+      addDraftBlock() { state.draftBlocks.push({ title: 'Nou bloc', minutes: 5, desc: '', type: 'tecnica' }); document.getElementById('modal-card').innerHTML = renderQuickBlockEditorContent(); lucide.createIcons(); },
+      removeDraftBlock(i) { state.draftBlocks.splice(i, 1); document.getElementById('modal-card').innerHTML = renderQuickBlockEditorContent(); lucide.createIcons(); },
+      moveDraftBlock(i, d) {
+        const t = i + d;
+        if (t < 0 || t >= state.draftBlocks.length) return;
+        [state.draftBlocks[i], state.draftBlocks[t]] = [state.draftBlocks[t], state.draftBlocks[i]];
+        document.getElementById('modal-card').innerHTML = renderQuickBlockEditorContent();
+        lucide.createIcons();
+      },
+      applyDraftBlocksToLive() {
+        stopTimer();
+        state.live.blocks = structuredClone(state.draftBlocks);
+        state.live.currentBlockIndex = 0;
+        state.live.remainingSeconds = state.live.blocks[0].minutes * 60;
+        closeModal(); render(); showToast('Blocs actualitzats!');
+      },
+      saveDraftAsTemplate() {
+        const name = (document.getElementById('quick-tpl-name')?.value || '').trim() || 'Plantilla personalitzada';
+        const dur = state.draftBlocks.reduce((a, b) => a + Number(b.minutes), 0);
+        state.templates.push({ id: `tpl_${Date.now()}`, name, type: 'individual', duration: dur, blocks: structuredClone(state.draftBlocks) });
+        persistState(); showToast(`Plantilla "${name}" guardada!`);
+      },
+
+      // --- Live Timer Controls ---
+      liveSelectStudent(id) { state.live.studentId = id; render(); },
+      toggleLiveSound() { state.live.soundEnabled = !state.live.soundEnabled; render(); },
+      liveToggleTimer() {
+        if (state.live.isRunning) { stopTimer(); render(); return; }
+        state.live.isRunning = true;
+        state.live.intervalId = setInterval(() => {
+          if (state.live.remainingSeconds > 1) {
+            state.live.remainingSeconds--;
+            if (state.settings.warnOneMinute && state.live.remainingSeconds === 60 && !state.live.warnedOneMin) {
+              state.live.warnedOneMin = true;
+              playAlarmSound('metronome');
+              showToast('Queda 1 minut per acabar el bloc!');
+            }
+            updateTimerDOM();
+          } else {
+            state.live.remainingSeconds = 0;
+            updateTimerDOM();
+            stopTimer();
+            render();
+            showAlarmPopup();
+          }
+        }, 1000);
+        render();
+      },
+      liveAddMinute() { state.live.remainingSeconds += 60; updateTimerDOM(); showToast('+1 minut'); },
+      liveJumpToBlock(i) {
+        stopTimer();
+        state.live.currentBlockIndex = i;
+        state.live.remainingSeconds = state.live.blocks[i].minutes * 60;
+        state.live.warnedOneMin = false;
+        render();
+      },
+      livePrevBlock() { if (state.live.currentBlockIndex > 0) this.liveJumpToBlock(state.live.currentBlockIndex - 1); },
+      liveNextBlock() {
+        if (state.live.currentBlockIndex < state.live.blocks.length - 1) this.liveJumpToBlock(state.live.currentBlockIndex + 1);
+        else { stopTimer(); showAlarmPopup(); }
+      },
+      dismissAlarmAndAddMinute() {
+        document.getElementById('alarm-root').classList.add('hidden');
+        document.getElementById('alarm-root').classList.remove('flex');
+        state.live.remainingSeconds = 60;
+        this.liveToggleTimer();
+      },
+      dismissAlarmAndNext() {
+        document.getElementById('alarm-root').classList.add('hidden');
+        document.getElementById('alarm-root').classList.remove('flex');
+        if (state.live.currentBlockIndex < state.live.blocks.length - 1) {
+          this.liveJumpToBlock(state.live.currentBlockIndex + 1);
+          this.liveToggleTimer();
+        }
+      },
+      saveLiveSession() {
+        const s = getStudent(state.live.studentId);
+        if (!s) return;
+        const dur = state.live.blocks.reduce((a, b) => a + Number(b.minutes), 0) || 45;
+        state.sessions.unshift({
+          id: `ses_${Date.now()}`,
+          studentId: s.id,
+          date: new Date().toISOString().slice(0, 10),
+          duration: dur,
+          attendance: state.live.attendance,
+          prep: state.live.prep,
+          technique: state.live.technique,
+          repertoire: state.live.repertoire,
+          diffFromPrev: state.live.diffFromPrev,
+          observations: state.live.observations,
+          tasks: [],
+        });
+        s.completedClasses = (Number(s.completedClasses) || 0) + 1;
+        state.live.prep = ''; state.live.technique = ''; state.live.repertoire = ''; state.live.diffFromPrev = ''; state.live.observations = '';
+        persistState(); render(); showToast('Sessió guardada (+1 classe feta)!');
+      },
+    };
+
+    // Init
+    loadState();
+    applyTheme();
+    render();
+    updateTunerMiniLabel();
+  </script>
+</body>
+</html>
